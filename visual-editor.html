@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portfolio Visual Editor</title>
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    function PortfolioEditor() {
+      const [config, setConfig] = useState({
+        personal: {
+          name: "Matt Salomon",
+          title: "Building Production",
+          titleHighlight: "AI Systems at Scale",
+          tagline: "PhD • AI/ML Engineer • Technical Leader",
+          description: "Prototyping and operationalizing large-scale AI/ML systems from classical ML to state-of-the-art LLMs on multimillion-row, multimodal datasets",
+          github: "https://github.com/matt7salomon",
+          email: "your.email@example.com"
+        }
+      });
+
+      const [activeTab, setActiveTab] = useState('personal');
+
+      const updatePersonal = (field, value) => {
+        setConfig(prev => ({
+          ...prev,
+          personal: { ...prev.personal, [field]: value }
+        }));
+      };
+
+      const copyToClipboard = () => {
+        navigator.clipboard.writeText(JSON.stringify(config, null, 2));
+        alert('Config copied to clipboard! Paste it into src/portfolio-config.json');
+      };
+
+      const loadFile = (e) => {
+        const file = e.target.files[0];
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          try {
+            const data = JSON.parse(event.target.result);
+            setConfig(data);
+            alert('Config loaded successfully!');
+          } catch (err) {
+            alert('Error loading file: ' + err.message);
+          }
+        };
+        reader.readAsText(file);
+      };
+
+      return (
+        <div className="min-h-screen bg-gray-900 text-white p-8">
+          <div className="max-w-6xl mx-auto">
+            <div className="bg-gray-800 rounded-lg p-6 mb-8">
+              <h1 className="text-3xl font-bold mb-2 bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+                Portfolio Visual Editor
+              </h1>
+              <p className="text-gray-400">Edit your portfolio content visually, then copy the JSON to your config file.</p>
+            </div>
+
+            <div className="grid md:grid-cols-3 gap-6">
+              {/* Editor Panel */}
+              <div className="md:col-span-2">
+                <div className="bg-gray-800 rounded-lg p-6">
+                  {/* Tabs */}
+                  <div className="flex space-x-2 mb-6 border-b border-gray-700">
+                    <button
+                      onClick={() => setActiveTab('personal')}
+                      className={`px-4 py-2 font-semibold ${activeTab === 'personal' ? 'text-blue-400 border-b-2 border-blue-400' : 'text-gray-400'}`}
+                    >
+                      Personal Info
+                    </button>
+                  </div>
+
+                  {/* Personal Info Form */}
+                  {activeTab === 'personal' && (
+                    <div className="space-y-4">
+                      <div>
+                        <label className="block text-sm font-medium mb-2 text-gray-300">Your Name</label>
+                        <input
+                          type="text"
+                          value={config.personal.name}
+                          onChange={(e) => updatePersonal('name', e.target.value)}
+                          className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-medium mb-2 text-gray-300">Hero Title (Line 1)</label>
+                        <input
+                          type="text"
+                          value={config.personal.title}
+                          onChange={(e) => updatePersonal('title', e.target.value)}
+                          className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          placeholder="Building Production"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-medium mb-2 text-gray-300">Hero Title (Line 2)</label>
+                        <input
+                          type="text"
+                          value={config.personal.titleHighlight}
+                          onChange={(e) => updatePersonal('titleHighlight', e.target.value)}
+                          className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          placeholder="AI Systems at Scale"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-medium mb-2 text-gray-300">Tagline (Badge)</label>
+                        <input
+                          type="text"
+                          value={config.personal.tagline}
+                          onChange={(e) => updatePersonal('tagline', e.target.value)}
+                          className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          placeholder="PhD • AI/ML Engineer"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-medium mb-2 text-gray-300">Description</label>
+                        <textarea
+                          value={config.personal.description}
+                          onChange={(e) => updatePersonal('description', e.target.value)}
+                          rows="4"
+                          className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          placeholder="Your main description..."
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-medium mb-2 text-gray-300">GitHub URL</label>
+                        <input
+                          type="url"
+                          value={config.personal.github}
+                          onChange={(e) => updatePersonal('github', e.target.value)}
+                          className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          placeholder="https://github.com/username"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-medium mb-2 text-gray-300">Email</label>
+                        <input
+                          type="email"
+                          value={config.personal.email}
+                          onChange={(e) => updatePersonal('email', e.target.value)}
+                          className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          placeholder="your@email.com"
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Preview & Actions Panel */}
+              <div className="space-y-6">
+                {/* Preview */}
+                <div className="bg-gray-800 rounded-lg p-6">
+                  <h3 className="text-xl font-bold mb-4 text-blue-400">Preview</h3>
+                  <div className="space-y-4 text-sm">
+                    <div>
+                      <p className="text-gray-400">Name:</p>
+                      <p className="font-semibold">{config.personal.name}</p>
+                    </div>
+                    <div>
+                      <p className="text-gray-400">Hero Title:</p>
+                      <p className="font-semibold text-blue-400">{config.personal.title}</p>
+                      <p className="font-semibold">{config.personal.titleHighlight}</p>
+                    </div>
+                    <div>
+                      <p className="text-gray-400">Tagline:</p>
+                      <p className="text-sm">{config.personal.tagline}</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Actions */}
+                <div className="bg-gray-800 rounded-lg p-6">
+                  <h3 className="text-xl font-bold mb-4 text-purple-400">Actions</h3>
+                  
+                  <button
+                    onClick={copyToClipboard}
+                    className="w-full px-4 py-3 bg-gradient-to-r from-blue-600 to-purple-600 rounded-lg font-semibold mb-3 hover:shadow-lg transition-shadow"
+                  >
+                    📋 Copy JSON to Clipboard
+                  </button>
+
+                  <div className="relative">
+                    <input
+                      type="file"
+                      accept=".json"
+                      onChange={loadFile}
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                    />
+                    <button className="w-full px-4 py-3 bg-gray-700 rounded-lg font-semibold hover:bg-gray-600 transition-colors">
+                      📂 Load Config File
+                    </button>
+                  </div>
+
+                  <div className="mt-4 p-3 bg-gray-700 rounded-lg text-xs text-gray-300">
+                    <p className="font-semibold mb-2">How to use:</p>
+                    <ol className="list-decimal list-inside space-y-1">
+                      <li>Edit your content above</li>
+                      <li>Click "Copy JSON"</li>
+                      <li>Open src/portfolio-config.json</li>
+                      <li>Paste and save</li>
+                      <li>Refresh your portfolio!</li>
+                    </ol>
+                  </div>
+                </div>
+
+                {/* JSON Output */}
+                <div className="bg-gray-800 rounded-lg p-6">
+                  <h3 className="text-xl font-bold mb-4 text-green-400">JSON Output</h3>
+                  <pre className="text-xs bg-gray-900 p-3 rounded overflow-auto max-h-96 text-green-400">
+                    {JSON.stringify(config, null, 2)}
+                  </pre>
+                </div>
+              </div>
+            </div>
+
+            {/* Instructions */}
+            <div className="mt-8 bg-blue-900/20 border border-blue-700 rounded-lg p-6">
+              <h3 className="text-xl font-bold mb-3 text-blue-400">💡 Quick Start</h3>
+              <ol className="list-decimal list-inside space-y-2 text-gray-300">
+                <li>Edit your content using the form above</li>
+                <li>Click "Copy JSON to Clipboard" when done</li>
+                <li>Open <code className="bg-gray-800 px-2 py-1 rounded">src/portfolio-config.json</code> in your text editor</li>
+                <li>Replace the entire file content with what you copied</li>
+                <li>Save the file - your portfolio updates automatically!</li>
+              </ol>
+              <p className="mt-4 text-sm text-gray-400">
+                This editor only shows Personal Info section. For full config editing, edit the JSON file directly or use a JSON editor like <a href="https://jsoneditoronline.org" target="_blank" className="text-blue-400 underline">jsoneditoronline.org</a>
+              </p>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.render(<PortfolioEditor />, document.getElementById('root'));
+  </script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "personal": {
+    "name": "Matt Salomon",
+    "title": "Matt Salomon",
+    "titleHighlight": "AI Systems at Scale",
+    "tagline": "PhD • AI/ML Engineer • Technical Leader",
+    "description": "Prototyping and operationalizing large-scale AI/ML systems from classical ML to state-of-the-art LLMs on multimillion-row, multimodal datasets",
+    "github": "https://github.com/matt7salomon",
+    "email": "your.email@example.com"
+  }
+}
